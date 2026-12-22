@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EmasKu — Widget Update Harga Emas Harian</title>
+  <meta name="theme-color" content="#f59e0b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="EmasKu" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+          },
+          colors: {
+            gold: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              200: '#fde68a',
+              300: '#fcd34d',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+              800: '#92400e',
+              900: '#78350f'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    html { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .gold-gradient {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%);
+    }
+    .gold-shimmer {
+      background: linear-gradient(135deg, rgba(251,191,36,0.16) 0%, rgba(217,119,6,0.06) 50%, rgba(251,191,36,0.12) 100%);
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .toast-enter {
+      animation: toastIn 0.25s ease-out forwards;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl gold-gradient flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
+          <i data-lucide="coins" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate leading-tight">
+            EmasKu <span class="text-amber-600 dark:text-amber-400">Harian</span>
+          </h1>
+          <p id="header-date-label" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
+            Acuan: Selasa, 22 Des 2026
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- View Mode Toggle -->
+        <div class="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <button id="btn-mode-dashboard" type="button"
+            class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all bg-white dark:bg-slate-800 text-amber-600 dark:text-amber-400 shadow-sm">
+            <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Dashboard</span>
+          </button>
+          <button id="btn-mode-widget" type="button"
+            class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100">
+            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Widget</span>
+          </button>
+        </div>
+
+        <!-- Refresh Remote Data Button -->
+        <button id="btn-refresh-json" type="button" title="Muat ulang harga terbaru dari prices.json"
+          class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-amber-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+        </button>
+
+        <!-- Copy Summary Button -->
+        <button id="btn-copy-summary" type="button" title="Salin ringkasan harga untuk WhatsApp/Catatan"
+          class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-amber-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
+          <i data-lucide="share-2" class="w-4 h-4"></i>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="btn-theme-toggle" type="button" title="Ganti tema gelap/terang"
+          class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-amber-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
+          <i id="icon-theme" data-lucide="sun" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- ==================== WIDGET VIEW ==================== -->
+    <section id="view-widget" class="hidden">
+      <div class="max-w-md mx-auto space-y-4">
+        <div class="flex items-center justify-between px-1">
+          <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Pratinjau Widget Layar Utama</p>
+          <select id="widget-brand-select"
+            class="text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <option value="antamLm">Antam (Logam Mulia)</option>
+            <option value="antamPegadaian">Antam (Pegadaian)</option>
+            <option value="ubs">UBS (Pegadaian)</option>
+            <option value="galeri24">Galeri 24 (Pegadaian)</option>
+            <option value="spotIdr">Spot Dunia (IDR/gr)</option>
+          </select>
+        </div>
+
+        <!-- Sleek Widget Card -->
+        <div class="relative overflow-hidden rounded-3xl border border-amber-200/70 dark:border-amber-500/30 bg-white dark:bg-slate-900 shadow-2xl shadow-amber-500/10 p-6">
+          <div class="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-amber-400/20 blur-2xl pointer-events-none"></div>
+          <div class="relative">
+            <div class="flex items-start justify-between gap-2 mb-4">
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-semibold mb-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                  <span id="widget-badge-label">UPDATE HARIAN</span>
+                </div>
+                <h2 id="widget-title" class="text-lg font-bold text-slate-900 dark:text-white">Emas Antam (LM)</h2>
+                <p id="widget-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Harga beli 1 gram • 22 Des 2026</p>
+              </div>
+              <div class="w-11 h-11 rounded-2xl gold-gradient flex items-center justify-center shadow-md shadow-amber-500/25">
+                <i data-lucide="trending-down" id="widget-trend-icon" class="w-5 h-5 text-white"></i>
+              </div>
+            </div>
+
+            <div class="mb-5">
+              <div id="widget-price" class="text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-white">
+                Rp 2.438.000
+              </div>
+              <div class="mt-2 flex items-center gap-2">
+                <span id="widget-delta-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-400 tabular-nums">
+                  -Rp 20.000 (-0,81%)
+                </span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">vs hari sebelumnya</span>
+              </div>
+            </div>
+
+            <!-- Extra strip for Buyback & Spread or Spot USD -->
+            <div id="widget-extra-strip" class="grid grid-cols-2 gap-2.5 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/60 mb-4">
+              <div>
+                <p id="widget-extra-label-1" class="text-[11px] text-slate-500 dark:text-slate-400">Buyback Antam</p>
+                <p id="widget-extra-value-1" class="text-sm font-bold tabular-nums text-slate-900 dark:text-slate-100">Rp 2.159.000</p>
+              </div>
+              <div class="border-l border-slate-200 dark:border-slate-700 pl-3">
+                <p id="widget-extra-label-2" class="text-[11px] text-slate-500 dark:text-slate-400">Spread (Selisih)</p>
+                <p id="widget-extra-value-2" class="text-sm font-bold tabular-nums text-amber-600 dark:text-amber-400">Rp 279.000</p>
+              </div>
+            </div>
+
+            <!-- Mini comparison grid inside widget -->
+            <div class="grid grid-cols-3 gap-2 text-center mb-4">
+              <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+                <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">UBS 1 gr</p>
+                <p id="widget-mini-ubs" class="text-xs font-bold tabular-nums mt-0.5">Rp 2,340 jt</p>
+              </div>
+              <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+                <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Galeri 24</p>
+                <p id="widget-mini-g24" class="text-xs font-bold tabular-nums mt-0.5">Rp 2,317 jt</p>
+              </div>
+              <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+                <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Spot XAU</p>
+                <p id="widget-mini-spot" class="text-xs font-bold tabular-nums mt-0.5">$3.590,2</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="btn-widget-copy" type="button"
+                class="flex-1 py-2.5 px-4 rounded-xl gold-gradient text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-md shadow-amber-500/20 hover:opacity-95 transition-opacity">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                Salin Update WA
+              </button>
+              <button id="btn-widget-to-dash" type="button"
+                class="py-2.5 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-amber-400 transition-colors">
+                Detail →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <p class="text-center text-xs text-slate-500 dark:text-slate-400 px-4">
+          Tips: Gunakan tombol <strong class="text-slate-700 dark:text-slate-200">Salin Update WA</strong> untuk membagikan ringkasan harga emas harian, atau beralih ke <strong class="text-slate-700 dark:text-slate-200">Dashboard</strong> untuk memperbarui angka & melihat grafik.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== DASHBOARD VIEW ==================== -->
+    <section id="view-dashboard" class="space-y-6">
+      <!-- Top Summary KPI Grid -->
+      <div id="kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Chart 1: Comparison 21 Des vs 22 Des -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 dark:text-white">Perbandingan Harga 1 Gram</h2>
+              <p id="chart-compare-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Hari sebelumnya vs update terbaru (Rupiah)</p>
+            </div>
+            <span class="px-2 py-1 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 text-[11px] font-semibold">
+              IDR / gr
+            </span>
+          </div>
+          <div class="relative h-72">
+            <canvas id="chart-compare"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 2: Price per gram by weight -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 dark:text-white">Harga Efektif per Gram</h2>
+              <p id="chart-denom-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Makin besar pecahan, harga per gram cenderung lebih hemat</p>
+            </div>
+            <span id="chart-denom-badge" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-semibold">
+              Antam LM
+            </span>
+          </div>
+          <div class="relative h-72">
+            <canvas id="chart-denom"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Denominations Table + Calculator Row -->
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+        <!-- Left 2 cols: Denomination Price Table -->
+        <div class="xl:col-span-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 dark:text-white">Daftar Harga Emas per Pecahan</h2>
+              <p id="table-date-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Data dasar belum termasuk pajak kecuali opsi PPh 0,25% diaktifkan</p>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+              <input id="toggle-pph-table" type="checkbox" class="rounded border-slate-300 text-amber-500 focus:ring-amber-500 w-4 h-4 accent-amber-500" />
+              Sertakan PPh 22 (0,25%)
+            </label>
+          </div>
+
+          <!-- Brand Tabs -->
+          <div class="px-5 pt-3 flex items-center gap-2 overflow-x-auto border-b border-slate-100 dark:border-slate-800">
+            <button data-brand="antamLm" type="button" class="brand-tab whitespace-nowrap pb-3 px-1 text-xs sm:text-sm font-semibold border-b-2 transition-colors border-amber-500 text-amber-600 dark:text-amber-400">
+              Antam (LM)
+            </button>
+            <button data-brand="antamPegadaian" type="button" class="brand-tab whitespace-nowrap pb-3 px-1 text-xs sm:text-sm font-semibold border-b-2 transition-colors border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+              Antam (Pegadaian)
+            </button>
+            <button data-brand="ubs" type="button" class="brand-tab whitespace-nowrap pb-3 px-1 text-xs sm:text-sm font-semibold border-b-2 transition-colors border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+              UBS (Pegadaian)
+            </button>
+            <button data-brand="galeri24" type="button" class="brand-tab whitespace-nowrap pb-3 px-1 text-xs sm:text-sm font-semibold border-b-2 transition-colors border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+              Galeri 24
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-800/40">
+                <tr>
+                  <th class="px-5 py-3 font-semibold">Berat</th>
+                  <th class="px-5 py-3 font-semibold text-right">Harga Dasar</th>
+                  <th id="th-tax-col" class="px-5 py-3 font-semibold text-right hidden">Harga (+PPh 0,25%)</th>
+                  <th class="px-5 py-3 font-semibold text-right">Harga / Gram</th>
+                  <th class="px-5 py-3 font-semibold text-right hidden sm:table-cell">Selisih vs 1 gr</th>
+                </tr>
+              </thead>
+              <tbody id="denom-table-body" class="divide-y divide-slate-100 dark:divide-slate-800/80 tabular-nums">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right col: Gold Calculator & Spread Simulator -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm flex flex-col">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+              <i data-lucide="calculator" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-bold text-slate-900 dark:text-white">Kalkulator Emas</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Simulasi beli, PPh & buyback</p>
+            </div>
+          </div>
+
+          <div class="space-y-4 flex-1">
+            <!-- Calc Mode -->
+            <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+              <button id="calc-mode-gram" type="button" class="py-1.5 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-900 text-amber-600 dark:text-amber-400 shadow-sm">
+                Dari Berat (gr)
+              </button>
+              <button id="calc-mode-rupiah" type="button" class="py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400">
+                Dari Nominal (Rp)
+              </button>
+            </div>
+
+            <div>
+              <label for="calc-brand" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Pilih Merek Emas</label>
+              <select id="calc-brand"
+                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="antamLm">Antam (Logam Mulia)</option>
+                <option value="antamPegadaian">Antam (Pegadaian)</option>
+                <option value="ubs">UBS (Pegadaian)</option>
+                <option value="galeri24">Galeri 24 (Pegadaian)</option>
+                <option value="spotIdr">Spot Dunia (IDR/gr)</option>
+              </select>
+            </div>
+
+            <div id="calc-input-gram-wrap">
+              <label for="calc-gram-input" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Jumlah Berat (gram)</label>
+              <input id="calc-gram-input" type="number" min="0.1" step="0.5" value="5"
+                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                <button data-quick-gram="1" type="button" class="quick-gram px-2 py-1 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 hover:bg-amber-100 dark:hover:bg-amber-500/20 text-slate-700 dark:text-slate-300 transition-colors">1 gr</button>
+                <button data-quick-gram="5" type="button" class="quick-gram px-2 py-1 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 hover:bg-amber-100 dark:hover:bg-amber-500/20 text-slate-700 dark:text-slate-300 transition-colors">5 gr</button>
+                <button data-quick-gram="10" type="button" class="quick-gram px-2 py-1 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 hover:bg-amber-100 dark:hover:bg-amber-500/20 text-slate-700 dark:text-slate-300 transition-colors">10 gr</button>
+                <button data-quick-gram="25" type="button" class="quick-gram px-2 py-1 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 hover:bg-amber-100 dark:hover:bg-amber-500/20 text-slate-700 dark:text-slate-300 transition-colors">25 gr</button>
+                <button data-quick-gram="100" type="button" class="quick-gram px-2 py-1 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 hover:bg-amber-100 dark:hover:bg-amber-500/20 text-slate-700 dark:text-slate-300 transition-colors">100 gr</button>
+              </div>
+            </div>
+
+            <div id="calc-input-rupiah-wrap" class="hidden">
+              <label for="calc-rupiah-input" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Budget Pembelian (Rp)</label>
+              <input id="calc-rupiah-input" type="number" min="100000" step="500000" value="10000000"
+                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+
+            <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+              <input id="calc-pph-toggle" type="checkbox" checked class="rounded border-slate-300 w-4 h-4 accent-amber-500" />
+              Hitung PPh 22 NPWP (0,25%)
+            </label>
+
+            <!-- Output Summary Box -->
+            <div class="rounded-2xl gold-shimmer border border-amber-200/80 dark:border-amber-500/25 p-4 space-y-2.5">
+              <div class="flex items-center justify-between text-xs">
+                <span id="calc-res-primary-label" class="text-slate-600 dark:text-slate-400">Estimasi Harga Beli</span>
+                <span id="calc-res-base" class="font-semibold tabular-nums">Rp 0</span>
+              </div>
+              <div id="calc-res-tax-row" class="flex items-center justify-between text-xs">
+                <span class="text-slate-600 dark:text-slate-400">Pajak PPh 22 (0,25%)</span>
+                <span id="calc-res-tax" class="font-semibold tabular-nums text-amber-700 dark:text-amber-300">Rp 0</span>
+              </div>
+              <div class="pt-2 border-t border-amber-200/70 dark:border-amber-500/20 flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-800 dark:text-slate-100">Total Estimasi</span>
+                <span id="calc-res-total" class="text-lg font-extrabold tabular-nums text-amber-600 dark:text-amber-400">Rp 0</span>
+              </div>
+              <div class="pt-2 border-t border-amber-200/50 dark:border-amber-500/15 space-y-1 text-[11px]">
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-600 dark:text-slate-400">Nilai Buyback (Antam LM)</span>
+                  <span id="calc-res-buyback" class="font-semibold tabular-nums">Rp 0</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-600 dark:text-slate-400">Selisih Beli vs Buyback</span>
+                  <span id="calc-res-spread" class="font-semibold tabular-nums text-rose-600 dark:text-rose-400">Rp 0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily Update Form + History Log Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Input Update Form -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">Catat Update Harian</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Tersimpan otomatis di browser Anda</p>
+              </div>
+            </div>
+          </div>
+
+          <form id="form-daily-update" class="space-y-3">
+            <div>
+              <label for="inp-date" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Tanggal</label>
+              <input id="inp-date" type="date" required
+                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="inp-antam" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Antam LM 1gr (Rp)</label>
+                <input id="inp-antam" type="number" min="100000" step="1000" required placeholder="2438000"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+              <div>
+                <label for="inp-buyback" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Buyback Antam (Rp)</label>
+                <input id="inp-buyback" type="number" min="100000" step="1000" required placeholder="2159000"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="inp-ubs" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">UBS 1gr (Rp)</label>
+                <input id="inp-ubs" type="number" min="100000" step="1000" required placeholder="2340000"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+              <div>
+                <label for="inp-g24" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Galeri 24 1gr (Rp)</label>
+                <input id="inp-g24" type="number" min="100000" step="1000" required placeholder="2317000"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+              <button type="submit"
+                class="flex-1 py-2.5 px-4 rounded-xl gold-gradient text-white text-xs font-semibold shadow-md shadow-amber-500/20 hover:opacity-95 transition-opacity">
+                Simpan Update Harga
+              </button>
+              <button id="btn-reset-data" type="button" title="Kembalikan ke data awal 22 Des 2026"
+                class="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-rose-400 hover:text-rose-500 transition-colors">
+                Reset
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Daily History Log Table -->
+        <div class="lg:col-span-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden flex flex-col">
+          <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 dark:text-white">Riwayat Update Harian (1 Gram)</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Menampilkan data terverifikasi & catatan yang Anda tambahkan</p>
+            </div>
+            <span id="history-count-badge" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold">
+              2 Catatan
+            </span>
+          </div>
+          <div class="overflow-x-auto flex-1">
+            <table class="w-full text-xs sm:text-sm text-left">
+              <thead class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-800/40">
+                <tr>
+                  <th class="px-4 py-3 font-semibold">Tanggal</th>
+                  <th class="px-4 py-3 font-semibold text-right">Antam LM</th>
+                  <th class="px-4 py-3 font-semibold text-right">Buyback</th>
+                  <th class="px-4 py-3 font-semibold text-right">UBS</th>
+                  <th class="px-4 py-3 font-semibold text-right">Galeri 24</th>
+                  <th class="px-4 py-3 font-semibold text-center">Sumber</th>
+                </tr>
+              </thead>
+              <tbody id="history-table-body" class="divide-y divide-slate-100 dark:divide-slate-800/80 tabular-nums">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Market Context & Sources Footer Card -->
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs text-slate-600 dark:text-slate-400">
+        <div class="space-y-1">
+          <p class="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+            <i data-lucide="info" class="w-4 h-4 text-amber-500"></i>
+            Referensi Pasar & Acuan 22 Desember 2026
+          </p>
+          <p>
+            Spot XAU/USD: <strong class="text-slate-800 dark:text-slate-200">$3.590,23/oz</strong> (-$49,76) &bull;
+            Kurs USD/IDR: <strong class="text-slate-800 dark:text-slate-200">Rp 18.406,25</strong> &bull;
+            Rentang 5 Thn XAU/IDR (Pluang): <strong class="text-slate-800 dark:text-slate-200">Rp 793.872 – Rp 3.227.664/gr</strong>.
+          </p>
+        </div>
+        <div class="shrink-0 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400 md:text-right">
+          Sumber data awal: Logam Mulia, Pegadaian,<br class="hidden md:inline" /> HargaEmas.com, Harga-Emas.org &amp; Pluang.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // ==================== GROUNDED DEFAULT DATA (22 DESEMBER 2026) ====================
+    const STORAGE_KEY = 'emasku_daily_gold_state_v1';
+
+    const DEFAULT_STATE = {
+      activeBrand: 'antamLm',
+      viewMode: 'dashboard',
+      theme: 'dark',
+      lastUpdatedLabel: 'Selasa, 22 Des 2026',
+      spot: {
+        usdOz: 3590.23,
+        usdOzDelta: -49.76,
+        usdGr: 115.43,
+        usdIdr: 18406.25,
+        usdIdrDelta: -19.30,
+        idrOz: 66082671,
+        idrGr: 2126707,
+        idrGrDelta: -24042
+      },
+      brands: {
+        antamLm: {
+          name: 'Antam (Logam Mulia)',
+          shortName: 'Antam LM',
+          price1g: 2438000,
+          prev1g: 2458000,
+          buyback1g: 2159000,
+          prevBuyback1g: 2187000,
+          denominations: [
+            { gram: 0.5, price: 1269000 },
+            { gram: 1, price: 2438000 },
+            { gram: 2, price: 4816000 },
+            { gram: 3, price: 7199000 },
+            { gram: 5, price: 11965000 },
+            { gram: 10, price: 23875000 },
+            { gram: 25, price: 59562000 },
+            { gram: 50, price: 119045000 },
+            { gram: 100, price: 238012000 },
+            { gram: 250, price: 594765000 },
+            { gram: 500, price: 1189320000 },
+            { gram: 1000, price: 2378600000 }
+          ]
+        },
+        antamPegadaian: {
+          name: 'Antam (Pegadaian)',
+          shortName: 'Antam Pegadaian',
+          price1g: 2475000,
+          prev1g: 2495000,
+          denominations: [
+            { gram: 0.5, price: 1289000 },
+            { gram: 1, price: 2475000 },
+            { gram: 2, price: 4889000 },
+            { gram: 3, price: 7307000 },
+            { gram: 5, price: 12145000 },
+            { gram: 10, price: 24234000 },
+            { gram: 25, price: 60456000 },
+            { gram: 50, price: 120831000 },
+            { gram: 100, price: 241583000 }
+          ]
+        },
+        ubs: {
+          name: 'UBS (Pegadaian)',
+          shortName: 'UBS',
+          price1g: 2340000,
+          prev1g: 2356000,
+          denominations: [
+            { gram: 0.5, price: 1264000 },
+            { gram: 1, price: 2340000 },
+            { gram: 2, price: 4642000 },
+            { gram: 5, price: 11470000 },
+            { gram: 10, price: 22820000 },
+            { gram: 25, price: 56937000 },
+            { gram: 50, price: 113641000 },
+            { gram: 100, price: 227192000 },
+            { gram: 250, price: 567812000 },
+            { gram: 500, price: 1134289000 }
+          ]
+        },
+        galeri24: {
+          name: 'Galeri 24 (Pegadaian)',
+          shortName: 'Galeri 24',
+          price1g: 2317000,
+          prev1g: 2333000,
+          denominations: [
+            { gram: 0.5, price: 1215000 },
+            { gram: 1, price: 2317000 },
+            { gram: 2, price: 4577000 },
+            { gram: 5, price: 11359000 },
+            { gram: 10, price: 22658000 },
+            { gram: 25, price: 56339000 },
+            { gram: 50, price: 112589000 },
+            { gram: 100, price: 225067000 },
+            { gram: 250, price: 561285000 },
+            { gram: 500, price: 1122569000 },
+            { gram: 1000, price: 2245137000 }
+          ]
+        }
+      },
+      history: [
+        {
+          date: '2026-12-21',
+          antamLm: 2458000,
+          buyback: 2187000,
+          ubs: 2356000,
+          galeri24: 2333000,
+          source: 'Terverifikasi'
+        },
+        {
+          date: '2026-12-22',
+          antamLm: 2438000,
+          buyback: 2159000,
+          ubs: 2340000,
+          galeri24: 2317000,
+          source: 'Terverifikasi'
+        }
+      ]
+    };
+
+    let state = loadState();
+    let calcMode = 'gram';
+    let compareChart = null;
+    let denomChart = null;
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return deepClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.brands || !parsed.history) return deepClone(DEFAULT_STATE);
+        return parsed;
+      } catch (e) {
+        return deepClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+    }
+
+    // ==================== FORMATTERS ====================
+    function formatRp(num) {
+      const n = Number(num) || 0;
+      return 'Rp ' + Math.round(n).toLocaleString('id-ID');
+    }
+
+    function formatRpShort(num) {
+      const n = Number(num) || 0;
+      if (Math.abs(n) >= 1000000) {
+        return 'Rp ' + (n / 1000000).toLocaleString('id-ID', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' jt';
+      }
+      return formatRp(n);
+    }
+
+    function formatDeltaBadge(current, prev) {
+      const delta = current - prev;
+      const pct = prev > 0 ? (delta / prev) * 100 : 0;
+      const sign = delta > 0 ? '+' : '';
+      const cls = delta > 0
+        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400'
+        : delta < 0
+          ? 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-400'
+          : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400';
+      const arrow = delta > 0 ? '▲' : delta < 0 ? '▼' : '•';
+      const deltaText = delta === 0
+        ? 'Tetap (0,00%)'
+        : `${sign}${formatRp(delta).replace('Rp ', 'Rp ')} (${sign}${pct.toFixed(2).replace('.', ',')}%)`;
+      return { delta, pct, cls, arrow, text: `${arrow} ${deltaText}` };
+    }
+
+    function formatDateId(iso) {
+      if (!iso) return '-';
+      const parts = iso.split('-');
+      if (parts.length !== 3) return iso;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      return d.toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : 'bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950';
+      el.className = `toast-enter pointer-events-auto px-4 py-2.5 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-2 ${colors}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    // ==================== THEME & VIEW ====================
+    function applyTheme() {
+      const html = document.documentElement;
+      const icon = document.getElementById('icon-theme');
+      if (state.theme === 'dark') {
+        html.classList.add('dark');
+        if (icon) icon.setAttribute('data-lucide', 'sun');
+      } else {
+        html.classList.remove('dark');
+        if (icon) icon.setAttribute('data-lucide', 'moon');
+      }
+      if (window.lucide) lucide.createIcons();
+      renderCharts();
+    }
+
+    function applyViewMode() {
+      const dash = document.getElementById('view-dashboard');
+      const wid = document.getElementById('view-widget');
+      const bDash = document.getElementById('btn-mode-dashboard');
+      const bWid = document.getElementById('btn-mode-widget');
+
+      const activeClasses = ['bg-white', 'dark:bg-slate-800', 'text-amber-600', 'dark:text-amber-400', 'shadow-sm'];
+      const inactiveClasses = ['text-slate-600', 'dark:text-slate-400'];
+
+      if (state.viewMode === 'widget') {
+        dash.classList.add('hidden');
+        wid.classList.remove('hidden');
+        bWid.classList.add(...activeClasses);
+        bWid.classList.remove(...inactiveClasses);
+        bDash.classList.remove(...activeClasses);
+        bDash.classList.add(...inactiveClasses);
+      } else {
+        wid.classList.add('hidden');
+        dash.classList.remove('hidden');
+        bDash.classList.add(...activeClasses);
+        bDash.classList.remove(...inactiveClasses);
+        bWid.classList.remove(...activeClasses);
+        bWid.classList.add(...inactiveClasses);
+        renderCharts();
+      }
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderKPIs() {
+      const b = state.brands;
+      const s = state.spot;
+      const spread = b.antamLm.price1g - b.antamLm.buyback1g;
+      const cards = [
+        {
+          label: 'Antam LM (1 gr)',
+          value: formatRp(b.antamLm.price1g),
+          delta: formatDeltaBadge(b.antamLm.price1g, b.antamLm.prev1g),
+          sub: 'Butik Logam Mulia',
+          highlight: true
+        },
+        {
+          label: 'Buyback Antam',
+          value: formatRp(b.antamLm.buyback1g),
+          delta: formatDeltaBadge(b.antamLm.buyback1g, b.antamLm.prevBuyback1g),
+          sub: `Spread ${formatRp(spread)}`
+        },
+        {
+          label: 'Antam Pegadaian',
+          value: formatRp(b.antamPegadaian.price1g),
+          delta: formatDeltaBadge(b.antamPegadaian.price1g, b.antamPegadaian.prev1g),
+          sub: '1 gram dasar'
+        },
+        {
+          label: 'UBS Pegadaian',
+          value: formatRp(b.ubs.price1g),
+          delta: formatDeltaBadge(b.ubs.price1g, b.ubs.prev1g),
+          sub: '1 gram dasar'
+        },
+        {
+          label: 'Galeri 24',
+          value: formatRp(b.galeri24.price1g),
+          delta: formatDeltaBadge(b.galeri24.price1g, b.galeri24.prev1g),
+          sub: '1 gram dasar'
+        },
+        {
+          label: 'Spot Dunia (IDR)',
+          value: formatRp(s.idrGr),
+          delta: formatDeltaBadge(s.idrGr, s.idrGr - s.idrGrDelta),
+          sub: `$${s.usdOz.toLocaleString('id-ID', { minimumFractionDigits: 2 })}/oz`
+        }
+      ];
+
+      const grid = document.getElementById('kpi-grid');
+      grid.innerHTML = cards.map(c => `
+        <div class="rounded-2xl border p-4 transition-all hover:shadow-md ${
+          c.highlight
+            ? 'border-amber-300/80 dark:border-amber-500/40 gold-shimmer bg-white dark:bg-slate-900'
+            : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
+        }">
+          <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 truncate">${c.label}</p>
+          <p class="text-lg sm:text-xl font-extrabold tabular-nums text-slate-900 dark:text-white mt-1 truncate">${c.value}</p>
+          <div class="mt-2">
+            <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-semibold tabular-nums ${c.delta.cls}">
+              ${c.delta.text}
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 truncate">${c.sub}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderWidget() {
+      const key = document.getElementById('widget-brand-select').value;
+      const b = state.brands;
+      const s = state.spot;
+      let title = '';
+      let sub = '';
+      let price = 0;
+      let prev = 0;
+      let exL1 = '', exV1 = '', exL2 = '', exV2 = '';
+
+      if (key === 'spotIdr') {
+        title = 'Emas Spot Dunia';
+        sub = `IDR/gram • ${state.lastUpdatedLabel}`;
+        price = s.idrGr;
+        prev = s.idrGr - s.idrGrDelta;
+        exL1 = 'Harga USD/oz';
+        exV1 = '$' + s.usdOz.toLocaleString('id-ID', { minimumFractionDigits: 2 });
+        exL2 = 'Kurs USD/IDR';
+        exV2 = formatRp(s.usdIdr);
+      } else {
+        const brand = b[key];
+        title = brand.name;
+        sub = `Harga beli 1 gram • ${state.lastUpdatedLabel}`;
+        price = brand.price1g;
+        prev = brand.prev1g;
+        if (key === 'antamLm') {
+          exL1 = 'Buyback Antam';
+          exV1 = formatRp(brand.buyback1g);
+          exL2 = 'Spread (Selisih)';
+          exV2 = formatRp(brand.price1g - brand.buyback1g);
+        } else {
+          const diffVsAntam = price - b.antamLm.price1g;
+          exL1 = 'Pecahan 0,5 gr';
+          exV1 = formatRp(brand.denominations[0].price);
+          exL2 = 'Selisih vs Antam LM';
+          exV2 = (diffVsAntam >= 0 ? '+' : '') + formatRp(diffVsAntam);
+        }
+      }
+
+      const d = formatDeltaBadge(price, prev);
+      document.getElementById('widget-title').textContent = title;
+      document.getElementById('widget-subtitle').textContent = sub;
+      document.getElementById('widget-price').textContent = formatRp(price);
+      const badge = document.getElementById('widget-delta-badge');
+      badge.className = `inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold tabular-nums ${d.cls}`;
+      badge.textContent = d.text;
+
+      const trendIcon = document.getElementById('widget-trend-icon');
+      trendIcon.setAttribute('data-lucide', d.delta > 0 ? 'trending-up' : d.delta < 0 ? 'trending-down' : 'minus');
+
+      document.getElementById('widget-extra-label-1').textContent = exL1;
+      document.getElementById('widget-extra-value-1').textContent = exV1;
+      document.getElementById('widget-extra-label-2').textContent = exL2;
+      document.getElementById('widget-extra-value-2').textContent = exV2;
+
+      document.getElementById('widget-mini-ubs').textContent = formatRpShort(b.ubs.price1g);
+      document.getElementById('widget-mini-g24').textContent = formatRpShort(b.galeri24.price1g);
+      document.getElementById('widget-mini-spot').textContent = '$' + s.usdOz.toLocaleString('id-ID', { maximumFractionDigits: 1 });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderDenomTable() {
+      const brand = state.brands[state.activeBrand];
+      const showTax = document.getElementById('toggle-pph-table').checked;
+      document.getElementById('th-tax-col').classList.toggle('hidden', !showTax);
+      document.getElementById('chart-denom-badge').textContent = brand.shortName;
+
+      // Update tabs style
+      document.querySelectorAll('.brand-tab').forEach(btn => {
+        const active = btn.dataset.brand === state.activeBrand;
+        btn.classList.toggle('border-amber-500', active);
+        btn.classList.toggle('text-amber-600', active);
+        btn.classList.toggle('dark:text-amber-400', active);
+        btn.classList.toggle('border-transparent', !active);
+        btn.classList.toggle('text-slate-500', !active);
+        btn.classList.toggle('dark:text-slate-400', !active);
+      });
+
+      const tbody = document.getElementById('denom-table-body');
+      tbody.innerHTML = brand.denominations.map(row => {
+        const perGram = row.price / row.gram;
+        const taxPrice = row.price * 1.0025;
+        const diffPerGram = perGram - brand.price1g;
+        const diffText = row.gram === 1
+          ? '<span class="text-slate-400">Acuan</span>'
+          : diffPerGram < 0
+            ? `<span class="text-emerald-600 dark:text-emerald-400 font-medium">${formatRp(diffPerGram)}/gr</span>`
+            : `<span class="text-rose-600 dark:text-rose-400 font-medium">+${formatRp(diffPerGram)}/gr</span>`;
+
+        return `
+          <tr class="hover:bg-amber-50/40 dark:hover:bg-slate-800/50 transition-colors">
+            <td class="px-5 py-3 font-semibold text-slate-900 dark:text-white">${row.gram.toLocaleString('id-ID')} gr</td>
+            <td class="px-5 py-3 text-right font-medium text-slate-800 dark:text-slate-200">${formatRp(row.price)}</td>
+            ${showTax ? `<td class="px-5 py-3 text-right font-semibold text-amber-700 dark:text-amber-300">${formatRp(taxPrice)}</td>` : ''}
+            <td class="px-5 py-3 text-right text-slate-600 dark:text-slate-300">${formatRp(perGram)}</td>
+            <td class="px-5 py-3 text-right hidden sm:table-cell text-xs">${diffText}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderCalculator() {
+      const brandKey = document.getElementById('calc-brand').value;
+      const includeTax = document.getElementById('calc-pph-toggle').checked;
+      const unitPrice = brandKey === 'spotIdr' ? state.spot.idrGr : state.brands[brandKey].price1g;
+      const buybackUnit = state.brands.antamLm.buyback1g;
+
+      let grams = 0;
+      let baseTotal = 0;
+      let taxTotal = 0;
+      let grandTotal = 0;
+
+      if (calcMode === 'gram') {
+        grams = Math.max(0, parseFloat(document.getElementById('calc-gram-input').value) || 0);
+        baseTotal = grams * unitPrice;
+        taxTotal = includeTax ? baseTotal * 0.0025 : 0;
+        grandTotal = baseTotal + taxTotal;
+        document.getElementById('calc-res-primary-label').textContent = `Harga Dasar (${grams.toLocaleString('id-ID')} gr)`;
+        document.getElementById('calc-res-base').textContent = formatRp(baseTotal);
+        document.getElementById('calc-res-tax-row').classList.toggle('hidden', !includeTax);
+        document.getElementById('calc-res-tax').textContent = formatRp(taxTotal);
+        document.getElementById('calc-res-total').textContent = formatRp(grandTotal);
+      } else {
+        const budget = Math.max(0, parseFloat(document.getElementById('calc-rupiah-input').value) || 0);
+        const effUnit = includeTax ? unitPrice * 1.0025 : unitPrice;
+        grams = effUnit > 0 ? budget / effUnit : 0;
+        baseTotal = grams * unitPrice;
+        taxTotal = includeTax ? baseTotal * 0.0025 : 0;
+        grandTotal = budget;
+        document.getElementById('calc-res-primary-label').textContent = 'Estimasi Berat Didapat';
+        document.getElementById('calc-res-base').textContent = grams.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 3 }) + ' gram';
+        document.getElementById('calc-res-tax-row').classList.toggle('hidden', !includeTax);
+        document.getElementById('calc-res-tax').textContent = formatRp(taxTotal);
+        document.getElementById('calc-res-total').textContent = grams.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' gr';
+      }
+
+      const buybackVal = grams * buybackUnit;
+      const spreadVal = grandTotal - buybackVal;
+      document.getElementById('calc-res-buyback').textContent = formatRp(buybackVal);
+      document.getElementById('calc-res-spread').textContent = (spreadVal >= 0 ? '-' : '+') + formatRp(Math.abs(spreadVal));
+    }
+
+    function renderHistoryTable() {
+      const sorted = [...state.history].sort((a, b) => b.date.localeCompare(a.date));
+      document.getElementById('history-count-badge').textContent = `${sorted.length} Catatan`;
+      const tbody = document.getElementById('history-table-body');
+      tbody.innerHTML = sorted.map(h => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+          <td class="px-4 py-3 font-medium text-slate-900 dark:text-white whitespace-nowrap">${formatDateId(h.date)}</td>
+          <td class="px-4 py-3 text-right font-semibold">${formatRp(h.antamLm)}</td>
+          <td class="px-4 py-3 text-right text-slate-600 dark:text-slate-300">${formatRp(h.buyback)}</td>
+          <td class="px-4 py-3 text-right text-slate-600 dark:text-slate-300">${formatRp(h.ubs)}</td>
+          <td class="px-4 py-3 text-right text-slate-600 dark:text-slate-300">${formatRp(h.galeri24)}</td>
+          <td class="px-4 py-3 text-center">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+              h.source === 'Terverifikasi'
+                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400'
+                : 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'
+            }">${h.source}</span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderCharts() {
+      if (!window.Chart) return;
+      const isDark = state.theme === 'dark';
+      const textColor = isDark ? '#94a3b8' : '#475569';
+      const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(100, 116, 139, 0.14)';
+      const b = state.brands;
+
+      // 1. Comparison Bar Chart
+      const ctxCompare = document.getElementById('chart-compare');
+      if (compareChart) compareChart.destroy();
+      compareChart = new Chart(ctxCompare, {
+        type: 'bar',
+        data: {
+          labels: ['Antam LM', 'Buyback LM', 'Antam Pgd', 'UBS', 'Galeri 24', 'Spot IDR'],
+          datasets: [
+            {
+              label: 'Sebelumnya',
+              data: [
+                b.antamLm.prev1g,
+                b.antamLm.prevBuyback1g,
+                b.antamPegadaian.prev1g,
+                b.ubs.prev1g,
+                b.galeri24.prev1g,
+                state.spot.idrGr - state.spot.idrGrDelta
+              ],
+              backgroundColor: isDark ? 'rgba(148, 163, 184, 0.35)' : 'rgba(148, 163, 184, 0.45)',
+              borderRadius: 6,
+              maxBarThickness: 28
+            },
+            {
+              label: 'Terbaru',
+              data: [
+                b.antamLm.price1g,
+                b.antamLm.buyback1g,
+                b.antamPegadaian.price1g,
+                b.ubs.price1g,
+                b.galeri24.price1g,
+                state.spot.idrGr
+              ],
+              backgroundColor: '#f59e0b',
+              borderRadius: 6,
+              maxBarThickness: 28
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { color: textColor, boxWidth: 12, font: { size: 11 } }
+            },
+            tooltip: {
+              callbacks: {
+                label: ctx => `${ctx.dataset.label}: ${formatRp(ctx.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: textColor, font: { size: 11 } },
+              grid: { display: false }
+            },
+            y: {
+              min: 2000000,
+              ticks: {
+                color: textColor,
+                font: { size: 11 },
+                callback: v => 'Rp ' + (v / 1000000).toFixed(2).replace('.', ',') + ' jt'
+              },
+              grid: { color: gridColor }
+            }
+          }
+        }
+      });
+
+      // 2. Price per gram by denomination Line Chart
+      const active = b[state.activeBrand];
+      const ctxDenom = document.getElementById('chart-denom');
+      if (denomChart) denomChart.destroy();
+      denomChart = new Chart(ctxDenom, {
+        type: 'line',
+        data: {
+          labels: active.denominations.map(d => d.gram + ' gr'),
+          datasets: [{
+            label: `Harga/gr (${active.shortName})`,
+            data: active.denominations.map(d => Math.round(d.price / d.gram)),
+            borderColor: '#f59e0b',
+            backgroundColor: isDark ? 'rgba(245, 158, 11, 0.14)' : 'rgba(245, 158, 11, 0.12)',
+            fill: true,
+            tension: 0.32,
+            borderWidth: 2.5,
+            pointRadius: 3.5,
+            pointBackgroundColor: '#f59e0b'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => `Harga per gram: ${formatRp(ctx.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: textColor, font: { size: 10 } },
+              grid: { display: false }
+            },
+            y: {
+              ticks: {
+                color: textColor,
+                font: { size: 11 },
+                callback: v => 'Rp ' + (v / 1000000).toFixed(2).replace('.', ',') + ' jt'
+              },
+              grid: { color: gridColor }
+            }
+          }
+        }
+      });
+    }
+
+    function renderAll() {
+      document.getElementById('header-date-label').textContent = `Acuan: ${state.lastUpdatedLabel}`;
+      renderKPIs();
+      renderWidget();
+      renderDenomTable();
+      renderCalculator();
+      renderHistoryTable();
+      renderCharts();
+    }
+
+    // ==================== COPY SUMMARY ====================
+    function copySummaryText() {
+      const b = state.brands;
+      const s = state.spot;
+      const dAntam = formatDeltaBadge(b.antamLm.price1g, b.antamLm.prev1g).text;
+      const text = [
+        `Update Harga Emas Harian (${state.lastUpdatedLabel})`,
+        `------------------------------------`,
+        `• Antam LM (1 gr): ${formatRp(b.antamLm.price1g)} [${dAntam}]`,
+        `• Buyback Antam: ${formatRp(b.antamLm.buyback1g)}/gr`,
+        `• Antam Pegadaian: ${formatRp(b.antamPegadaian.price1g)}`,
+        `• UBS Pegadaian: ${formatRp(b.ubs.price1g)}`,
+        `• Galeri 24: ${formatRp(b.galeri24.price1g)}`,
+        `• Spot Dunia: $${s.usdOz.toLocaleString('id-ID', { minimumFractionDigits: 2 })}/oz (${formatRp(s.idrGr)}/gr)`
+      ].join('\n');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('Ringkasan harga berhasil disalin!');
+        }).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Ringkasan harga berhasil disalin!');
+      } catch (e) {
+        showToast('Gagal menyalin teks.', 'error');
+      }
+      ta.remove();
+    }
+
+
+    // ==================== AUTO-LOAD prices.json (GITHUB PAGES) ====================
+    async function loadLatestPricesJson(notify = false) {
+      if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+      try {
+        const resp = await fetch('./prices.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const remote = await resp.json();
+        if (!remote || !remote.brands || !remote.spot) return;
+
+        // Terapkan data remote ke state (pertahankan preferensi tema & tampilan pengguna)
+        state.spot = remote.spot;
+        state.brands = remote.brands;
+        state.lastUpdatedLabel = remote.lastUpdatedLabel || state.lastUpdatedLabel;
+
+        // Gabungkan riwayat tanpa menghilangkan catatan manual yang berbeda tanggal
+        const map = new Map();
+        (remote.history || []).forEach(h => map.set(h.date, h));
+        (state.history || []).forEach(h => {
+          if (h.source === 'Manual' && !map.has(h.date)) {
+            map.set(h.date, h);
+          }
+        });
+        state.history = Array.from(map.values()).sort((a, b) => a.date.localeCompare(b.date));
+
+        saveState();
+        renderAll();
+        if (notify) {
+          showToast('Harga terbaru dimuat dari prices.json!');
+        }
+      } catch (err) {
+        if (notify) {
+          showToast('Gagal memuat prices.json. Memakai data lokal.', 'error');
+        }
+      }
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      // Seed form default values
+      document.getElementById('inp-date').value = '2026-12-23';
+      document.getElementById('inp-antam').value = state.brands.antamLm.price1g;
+      document.getElementById('inp-buyback').value = state.brands.antamLm.buyback1g;
+      document.getElementById('inp-ubs').value = state.brands.ubs.price1g;
+      document.getElementById('inp-g24').value = state.brands.galeri24.price1g;
+
+      applyTheme();
+      applyViewMode();
+      renderAll();
+      loadLatestPricesJson(false);
+
+      const btnRefresh = document.getElementById('btn-refresh-json');
+      if (btnRefresh) {
+        btnRefresh.addEventListener('click', () => loadLatestPricesJson(true));
+      }
+
+      // Mode toggles
+      document.getElementById('btn-mode-dashboard').addEventListener('click', () => {
+        state.viewMode = 'dashboard';
+        saveState();
+        applyViewMode();
+      });
+      document.getElementById('btn-mode-widget').addEventListener('click', () => {
+        state.viewMode = 'widget';
+        saveState();
+        applyViewMode();
+      });
+      document.getElementById('btn-widget-to-dash').addEventListener('click', () => {
+        state.viewMode = 'dashboard';
+        saveState();
+        applyViewMode();
+      });
+
+      // Theme toggle
+      document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+      });
+
+      // Copy buttons
+      document.getElementById('btn-copy-summary').addEventListener('click', copySummaryText);
+      document.getElementById('btn-widget-copy').addEventListener('click', copySummaryText);
+
+      // Widget brand selector
+      document.getElementById('widget-brand-select').addEventListener('change', renderWidget);
+
+      // Denomination brand tabs
+      document.querySelectorAll('.brand-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeBrand = btn.dataset.brand;
+          saveState();
+          renderDenomTable();
+          renderCharts();
+        });
+      });
+
+      // PPh table toggle
+      document.getElementById('toggle-pph-table').addEventListener('change', renderDenomTable);
+
+      // Calculator controls
+      document.getElementById('calc-mode-gram').addEventListener('click', () => {
+        calcMode = 'gram';
+        document.getElementById('calc-input-gram-wrap').classList.remove('hidden');
+        document.getElementById('calc-input-rupiah-wrap').classList.add('hidden');
+        document.getElementById('calc-mode-gram').className = 'py-1.5 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-900 text-amber-600 dark:text-amber-400 shadow-sm';
+        document.getElementById('calc-mode-rupiah').className = 'py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400';
+        renderCalculator();
+      });
+      document.getElementById('calc-mode-rupiah').addEventListener('click', () => {
+        calcMode = 'rupiah';
+        document.getElementById('calc-input-rupiah-wrap').classList.remove('hidden');
+        document.getElementById('calc-input-gram-wrap').classList.add('hidden');
+        document.getElementById('calc-mode-rupiah').className = 'py-1.5 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-900 text-amber-600 dark:text-amber-400 shadow-sm';
+        document.getElementById('calc-mode-gram').className = 'py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400';
+        renderCalculator();
+      });
+      document.getElementById('calc-brand').addEventListener('change', renderCalculator);
+      document.getElementById('calc-gram-input').addEventListener('input', renderCalculator);
+      document.getElementById('calc-rupiah-input').addEventListener('input', renderCalculator);
+      document.getElementById('calc-pph-toggle').addEventListener('change', renderCalculator);
+      document.querySelectorAll('.quick-gram').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('calc-gram-input').value = btn.dataset.quickGram;
+          renderCalculator();
+        });
+      });
+
+      // Manual Daily Update Form
+      document.getElementById('form-daily-update').addEventListener('submit', e => {
+        e.preventDefault();
+        const date = document.getElementById('inp-date').value;
+        const antam = Math.round(Number(document.getElementById('inp-antam').value));
+        const buyback = Math.round(Number(document.getElementById('inp-buyback').value));
+        const ubs = Math.round(Number(document.getElementById('inp-ubs').value));
+        const g24 = Math.round(Number(document.getElementById('inp-g24').value));
+
+        if (!date || antam <= 0 || buyback <= 0 || ubs <= 0 || g24 <= 0) {
+          showToast('Mohon isi semua nilai harga dengan benar.', 'error');
+          return;
+        }
+
+        // Shift prev prices from current values
+        const b = state.brands;
+        b.antamLm.prev1g = b.antamLm.price1g;
+        b.antamLm.prevBuyback1g = b.antamLm.buyback1g;
+        b.antamLm.price1g = antam;
+        b.antamLm.buyback1g = buyback;
+        const ratioAntam = antam / b.antamLm.denominations.find(d => d.gram === 1).price;
+        b.antamLm.denominations = b.antamLm.denominations.map(d =>
+          d.gram === 1 ? { gram: 1, price: antam } : { gram: d.gram, price: Math.round((d.price * ratioAntam) / 1000) * 1000 }
+        );
+
+        b.ubs.prev1g = b.ubs.price1g;
+        b.ubs.price1g = ubs;
+        const ratioUbs = ubs / b.ubs.denominations.find(d => d.gram === 1).price;
+        b.ubs.denominations = b.ubs.denominations.map(d =>
+          d.gram === 1 ? { gram: 1, price: ubs } : { gram: d.gram, price: Math.round((d.price * ratioUbs) / 1000) * 1000 }
+        );
+
+        b.galeri24.prev1g = b.galeri24.price1g;
+        b.galeri24.price1g = g24;
+        const ratioG24 = g24 / b.galeri24.denominations.find(d => d.gram === 1).price;
+        b.galeri24.denominations = b.galeri24.denominations.map(d =>
+          d.gram === 1 ? { gram: 1, price: g24 } : { gram: d.gram, price: Math.round((d.price * ratioG24) / 1000) * 1000 }
+        );
+
+        const existingIdx = state.history.findIndex(h => h.date === date);
+        const entry = { date, antamLm: antam, buyback, ubs, galeri24: g24, source: 'Manual' };
+        if (existingIdx >= 0) {
+          state.history[existingIdx] = entry;
+        } else {
+          state.history.push(entry);
+        }
+
+        state.lastUpdatedLabel = formatDateId(date);
+        saveState();
+        renderAll();
+        showToast(`Update harga ${formatDateId(date)} disimpan!`);
+      });
+
+      // Reset Button
+      document.getElementById('btn-reset-data').addEventListener('click', () => {
+        const keepTheme = state.theme;
+        const keepView = state.viewMode;
+        state = deepClone(DEFAULT_STATE);
+        state.theme = keepTheme;
+        state.viewMode = keepView;
+        saveState();
+        document.getElementById('inp-antam').value = state.brands.antamLm.price1g;
+        document.getElementById('inp-buyback').value = state.brands.antamLm.buyback1g;
+        document.getElementById('inp-ubs').value = state.brands.ubs.price1g;
+        document.getElementById('inp-g24').value = state.brands.galeri24.price1g;
+        renderAll();
+        showToast('Data dikembalikan ke acuan 22 Des 2026.');
+      });
+    });
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,238 @@
+{
+  "updatedAt": "2026-12-22T19:15:00+07:00",
+  "date": "2026-12-22",
+  "lastUpdatedLabel": "Selasa, 22 Des 2026",
+  "sourceNote": "Data acuan awal: Logam Mulia, Pegadaian, HargaEmas.com & Harga-Emas.org",
+  "spot": {
+    "usdOz": 3590.23,
+    "usdOzDelta": -49.76,
+    "usdGr": 115.43,
+    "usdIdr": 18406.25,
+    "usdIdrDelta": -19.3,
+    "idrOz": 66082671,
+    "idrGr": 2126707,
+    "idrGrDelta": -24042
+  },
+  "brands": {
+    "antamLm": {
+      "name": "Antam (Logam Mulia)",
+      "shortName": "Antam LM",
+      "price1g": 2438000,
+      "prev1g": 2458000,
+      "buyback1g": 2159000,
+      "prevBuyback1g": 2187000,
+      "denominations": [
+        {
+          "gram": 0.5,
+          "price": 1269000
+        },
+        {
+          "gram": 1,
+          "price": 2438000
+        },
+        {
+          "gram": 2,
+          "price": 4816000
+        },
+        {
+          "gram": 3,
+          "price": 7199000
+        },
+        {
+          "gram": 5,
+          "price": 11965000
+        },
+        {
+          "gram": 10,
+          "price": 23875000
+        },
+        {
+          "gram": 25,
+          "price": 59562000
+        },
+        {
+          "gram": 50,
+          "price": 119045000
+        },
+        {
+          "gram": 100,
+          "price": 238012000
+        },
+        {
+          "gram": 250,
+          "price": 594765000
+        },
+        {
+          "gram": 500,
+          "price": 1189320000
+        },
+        {
+          "gram": 1000,
+          "price": 2378600000
+        }
+      ]
+    },
+    "antamPegadaian": {
+      "name": "Antam (Pegadaian)",
+      "shortName": "Antam Pegadaian",
+      "price1g": 2475000,
+      "prev1g": 2495000,
+      "denominations": [
+        {
+          "gram": 0.5,
+          "price": 1289000
+        },
+        {
+          "gram": 1,
+          "price": 2475000
+        },
+        {
+          "gram": 2,
+          "price": 4889000
+        },
+        {
+          "gram": 3,
+          "price": 7307000
+        },
+        {
+          "gram": 5,
+          "price": 12145000
+        },
+        {
+          "gram": 10,
+          "price": 24234000
+        },
+        {
+          "gram": 25,
+          "price": 60456000
+        },
+        {
+          "gram": 50,
+          "price": 120831000
+        },
+        {
+          "gram": 100,
+          "price": 241583000
+        }
+      ]
+    },
+    "ubs": {
+      "name": "UBS (Pegadaian)",
+      "shortName": "UBS",
+      "price1g": 2340000,
+      "prev1g": 2356000,
+      "denominations": [
+        {
+          "gram": 0.5,
+          "price": 1264000
+        },
+        {
+          "gram": 1,
+          "price": 2340000
+        },
+        {
+          "gram": 2,
+          "price": 4642000
+        },
+        {
+          "gram": 5,
+          "price": 11470000
+        },
+        {
+          "gram": 10,
+          "price": 22820000
+        },
+        {
+          "gram": 25,
+          "price": 56937000
+        },
+        {
+          "gram": 50,
+          "price": 113641000
+        },
+        {
+          "gram": 100,
+          "price": 227192000
+        },
+        {
+          "gram": 250,
+          "price": 567812000
+        },
+        {
+          "gram": 500,
+          "price": 1134289000
+        }
+      ]
+    },
+    "galeri24": {
+      "name": "Galeri 24 (Pegadaian)",
+      "shortName": "Galeri 24",
+      "price1g": 2317000,
+      "prev1g": 2333000,
+      "denominations": [
+        {
+          "gram": 0.5,
+          "price": 1215000
+        },
+        {
+          "gram": 1,
+          "price": 2317000
+        },
+        {
+          "gram": 2,
+          "price": 4577000
+        },
+        {
+          "gram": 5,
+          "price": 11359000
+        },
+        {
+          "gram": 10,
+          "price": 22658000
+        },
+        {
+          "gram": 25,
+          "price": 56339000
+        },
+        {
+          "gram": 50,
+          "price": 112589000
+        },
+        {
+          "gram": 100,
+          "price": 225067000
+        },
+        {
+          "gram": 250,
+          "price": 561285000
+        },
+        {
+          "gram": 500,
+          "price": 1122569000
+        },
+        {
+          "gram": 1000,
+          "price": 2245137000
+        }
+      ]
+    }
+  },
+  "history": [
+    {
+      "date": "2026-12-21",
+      "antamLm": 2458000,
+      "buyback": 2187000,
+      "ubs": 2356000,
+      "galeri24": 2333000,
+      "source": "Terverifikasi"
+    },
+    {
+      "date": "2026-12-22",
+      "antamLm": 2438000,
+      "buyback": 2159000,
+      "ubs": 2340000,
+      "galeri24": 2317000,
+      "source": "Terverifikasi"
+    }
+  ]
+}
