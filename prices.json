@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-22T19:15:00+07:00",
-  "date": "2026-12-22",
-  "lastUpdatedLabel": "Selasa, 22 Des 2026",
-  "sourceNote": "Data acuan awal: Logam Mulia, Pegadaian, HargaEmas.com & Harga-Emas.org",
+  "updatedAt": "2026-12-23T09:40:08+07:00",
+  "date": "2026-12-23",
+  "lastUpdatedLabel": "Rabu, 23 Des 2026",
+  "sourceNote": "Diperbarui otomatis via GitHub Actions (2026-12-23 09:40 WIB)",
   "spot": {
     "usdOz": 3590.23,
     "usdOzDelta": -49.76,
     "usdGr": 115.43,
-    "usdIdr": 18406.25,
-    "usdIdrDelta": -19.3,
-    "idrOz": 66082671,
-    "idrGr": 2126707,
-    "idrGrDelta": -24042
+    "usdIdr": 18424.27,
+    "usdIdrDelta": 18.02,
+    "idrOz": 66147367,
+    "idrGr": 2126687,
+    "idrGrDelta": -20
   },
   "brands": {
     "antamLm": {
@@ -233,6 +233,14 @@
       "ubs": 2340000,
       "galeri24": 2317000,
       "source": "Terverifikasi"
+    },
+    {
+      "date": "2026-12-23",
+      "antamLm": 2438000,
+      "buyback": 2159000,
+      "ubs": 2340000,
+      "galeri24": 2317000,
+      "source": "Otomatis"
     }
   ]
 }
