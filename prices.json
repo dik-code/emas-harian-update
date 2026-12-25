@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-24T09:41:00+07:00",
-  "date": "2026-12-24",
-  "lastUpdatedLabel": "Kamis, 24 Des 2026",
-  "sourceNote": "Diperbarui otomatis via GitHub Actions (2026-12-24 09:41 WIB)",
+  "updatedAt": "2026-12-25T09:40:48+07:00",
+  "date": "2026-12-25",
+  "lastUpdatedLabel": "Jumat, 25 Des 2026",
+  "sourceNote": "Diperbarui otomatis via GitHub Actions (2026-12-25 09:40 WIB)",
   "spot": {
     "usdOz": 3590.23,
     "usdOzDelta": -49.76,
     "usdGr": 115.43,
-    "usdIdr": 18433.16,
-    "usdIdrDelta": 8.89,
-    "idrOz": 66179284,
-    "idrGr": 2127713,
-    "idrGrDelta": 1026
+    "usdIdr": 18428.69,
+    "usdIdrDelta": -4.47,
+    "idrOz": 66163236,
+    "idrGr": 2127197,
+    "idrGrDelta": -516
   },
   "brands": {
     "antamLm": {
@@ -244,6 +244,14 @@
     },
     {
       "date": "2026-12-24",
+      "antamLm": 2438000,
+      "buyback": 2159000,
+      "ubs": 2340000,
+      "galeri24": 2317000,
+      "source": "Otomatis"
+    },
+    {
+      "date": "2026-12-25",
       "antamLm": 2438000,
       "buyback": 2159000,
       "ubs": 2340000,
